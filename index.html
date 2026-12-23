@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es-MX">
+<html lang="es-MX" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -49,8 +49,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
 
+  <script>
+    // Light is the default. Apply a saved dark choice before first paint so the page never flashes the wrong colours
+    try { if (localStorage.getItem('codelaunch-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
+  </script>
+
   <style>
     :root {
+      color-scheme: dark;
       --bg: #080808;
       --bg2: #111111;
       --bg3: #181818;
@@ -58,11 +64,34 @@
       --border: #2a2a2a;
       --orange: #F97316;
       --orange-dim: #c45d0e;
-      --orange-glow: rgba(249,115,22,0.15);
-      --white: #FAFAFA;
+      --accent-text: #F97316;
+      --ink: #FAFAFA;
       --gray: #888;
       --gray2: #555;
       --text: #e8e8e8;
+      --nav-bg: rgba(8,8,8,0.85);
+      --btn-hover: #fff;
+      --btn-hover-ink: #000;
+      --reta: #D6FF3F;
+      --shadow: rgba(0,0,0,0.6);
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #F7F8FA;
+      --bg2: #ECEEF2;
+      --bg3: #FFFFFF;
+      --surface: #E4E7EC;
+      --border: #D3D8DF;
+      --accent-text: #B93C08;
+      --ink: #14171C;
+      --gray: #525A66;
+      --gray2: #626A76;
+      --text: #2A2F37;
+      --nav-bg: rgba(247,248,250,0.88);
+      --btn-hover: #14171C;
+      --btn-hover-ink: #fff;
+      --reta: #4D6300;
+      --shadow: rgba(20,23,28,0.18);
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -89,7 +118,7 @@
       display: flex; align-items: center; justify-content: space-between;
       padding: 0 48px;
       height: 64px;
-      background: rgba(8,8,8,0.85);
+      background: var(--nav-bg);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
@@ -101,9 +130,9 @@
       letter-spacing: -0.5px;
       user-select: none;
     }
-    .logo .bracket { color: var(--orange); vertical-align: -0.05em; font-size: 0.85em; }
-    .logo .code { color: var(--white); }
-    .logo .launch { color: var(--orange); }
+    .logo .bracket { color: var(--accent-text); vertical-align: -0.05em; font-size: 0.85em; }
+    .logo .code { color: var(--ink); }
+    .logo .launch { color: var(--accent-text); }
 
     .nav-links {
       display: flex; gap: 36px; list-style: none;
@@ -116,7 +145,7 @@
       letter-spacing: 0.02em;
       transition: color 0.2s;
     }
-    .nav-links a:hover { color: var(--white); }
+    .nav-links a:hover { color: var(--ink); }
 
     .nav-cta {
       background: var(--orange);
@@ -131,7 +160,7 @@
       cursor: pointer;
       transition: background 0.2s, transform 0.15s;
     }
-    .nav-cta:hover { background: #fff; transform: translateY(-1px); }
+    .nav-cta:hover { background: var(--btn-hover); color: var(--btn-hover-ink); transform: translateY(-1px); }
 
     .lang-toggle {
       display: flex; align-items: center;
@@ -152,17 +181,43 @@
       cursor: pointer;
       transition: color 0.2s, background 0.2s;
     }
-    .lang-toggle button:hover { color: var(--white); }
+    .lang-toggle button:hover { color: var(--ink); }
     .lang-toggle button.active {
       background: var(--orange);
       color: #000;
     }
 
+    .theme-toggle {
+      width: 34px; height: 34px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      color: var(--gray);
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    .theme-toggle:hover { color: var(--ink); }
+    .icon-moon { display: none; }
+    [data-theme="light"] .icon-sun { display: none; }
+    [data-theme="light"] .icon-moon { display: block; }
+
+    .nav-reta {
+      color: var(--reta);
+      font-weight: 700; font-size: 13px;
+      letter-spacing: .04em; white-space: nowrap;
+    }
+
+    :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+
+    .visually-hidden {
+      position: absolute; width: 1px; height: 1px;
+      overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+    }
+
     /* HERO */
     .hero {
-      min-height: 100vh;
-      display: flex; flex-direction: column; justify-content: center;
-      padding: 120px 48px 80px;
+      padding: 96px 48px 48px;
       position: relative;
       overflow: hidden;
     }
@@ -185,15 +240,23 @@
       pointer-events: none;
     }
 
-    .hero-content { position: relative; max-width: 900px; }
+    .hero-content {
+      position: relative;
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 48px;
+      margin-bottom: 32px;
+    }
+    .hero-heading { flex: none; max-width: 68%; }
+    .hero-intro { flex: 0 1 400px; }
+    .hero-br { display: none; }
 
     .hero-eyebrow {
       font-family: 'Space Mono', monospace;
       font-size: 12px;
-      color: var(--orange);
+      color: var(--accent-text);
       letter-spacing: 0.2em;
       text-transform: uppercase;
-      margin-bottom: 24px;
+      margin-bottom: 14px;
       display: flex; align-items: center; gap: 12px;
     }
     .hero-eyebrow::before {
@@ -204,23 +267,20 @@
 
     .hero-title {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(52px, 7vw, 96px);
+      font-size: clamp(38px, 4.2vw, 64px);
       font-weight: 700;
-      line-height: 1.0;
+      line-height: 1.05;
       letter-spacing: -0.03em;
-      color: var(--white);
-      margin-bottom: 28px;
+      color: var(--ink);
     }
-    .hero-title .accent { color: var(--orange); }
+    .hero-title .accent { color: var(--accent-text); }
     .hero-title .dim { color: var(--gray2); }
 
     .hero-sub {
-      font-size: 18px;
+      font-size: 15px;
       color: var(--gray);
-      max-width: 520px;
-      line-height: 1.7;
-      margin-bottom: 48px;
-      font-weight: 300;
+      line-height: 1.55;
+      margin-bottom: 16px;
     }
 
     .hero-actions { display: flex; gap: 16px; align-items: center; }
@@ -231,37 +291,24 @@
       font-family: 'Space Grotesk', sans-serif;
       font-weight: 700;
       font-size: 15px;
-      padding: 16px 36px;
+      padding: 13px 28px;
       border: none; cursor: pointer;
       transition: all 0.2s;
       letter-spacing: 0.01em;
     }
-    .btn-primary:hover { background: #fff; transform: translateY(-2px); box-shadow: 0 8px 30px rgba(249,115,22,0.3); }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--gray);
-      font-family: 'Space Grotesk', sans-serif;
-      font-weight: 500;
-      font-size: 15px;
-      padding: 16px 28px;
-      border: 1px solid var(--border);
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .btn-ghost:hover { border-color: var(--gray); color: var(--white); }
+    .btn-primary:hover { background: var(--btn-hover); color: var(--btn-hover-ink); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(249,115,22,0.3); }
 
     .hero-stats {
-      position: absolute; bottom: 60px; right: 48px;
-      display: flex; gap: 48px;
+      position: relative;
+      display: flex; gap: 64px;
+      margin-top: 40px;
     }
-    .stat { text-align: right; }
     .stat-num {
       font-family: 'Space Grotesk', sans-serif;
       font-size: 36px; font-weight: 700;
-      color: var(--white); letter-spacing: -0.02em;
+      color: var(--ink); letter-spacing: -0.02em;
     }
-    .stat-num span { color: var(--orange); }
+    .stat-num span { color: var(--accent-text); }
     .stat-label {
       font-size: 12px; color: var(--gray);
       letter-spacing: 0.08em; text-transform: uppercase;
@@ -287,7 +334,7 @@
       text-transform: uppercase;
       padding: 0 40px;
     }
-    .marquee-track span.hi { color: var(--orange); }
+    .marquee-track span.hi { color: var(--accent-text); }
     @keyframes marquee {
       0% { transform: translateX(0); }
       100% { transform: translateX(-50%); }
@@ -299,7 +346,7 @@
     .section-tag {
       font-family: 'Space Mono', monospace;
       font-size: 11px;
-      color: var(--orange);
+      color: var(--accent-text);
       letter-spacing: 0.2em;
       text-transform: uppercase;
       margin-bottom: 16px;
@@ -308,11 +355,11 @@
       font-family: 'Space Grotesk', sans-serif;
       font-size: clamp(32px, 4vw, 52px);
       font-weight: 700;
-      color: var(--white);
+      color: var(--ink);
       letter-spacing: -0.02em;
       line-height: 1.1;
     }
-    .section-title .accent { color: var(--orange); }
+    .section-title .accent { color: var(--accent-text); }
 
     /* SERVICES */
     #services { background: var(--bg); }
@@ -346,7 +393,7 @@
     .service-icon {
       font-family: 'Space Mono', monospace;
       font-size: 22px;
-      color: var(--orange);
+      color: var(--accent-text);
       margin-bottom: 20px;
       display: block;
     }
@@ -354,7 +401,7 @@
       font-family: 'Space Grotesk', sans-serif;
       font-size: 20px;
       font-weight: 600;
-      color: var(--white);
+      color: var(--ink);
       margin-bottom: 12px;
     }
     .service-desc {
@@ -367,85 +414,173 @@
       margin-top: 20px;
       font-family: 'Space Grotesk', sans-serif;
       font-size: 13px;
-      color: var(--orange);
+      color: var(--accent-text);
       font-weight: 500;
       letter-spacing: 0.02em;
     }
 
-    /* WORK / PORTFOLIO */
-    #work { background: var(--bg); }
-
-    .work-card {
-      background: var(--bg3);
-      aspect-ratio: 16/9;
+    /* WORK / PORTFOLIO
+       Desktop: every project is listed beside one large stage.
+       Mobile (below 900px): the same items become a swipeable row. */
+    .showcase {
+      --stage: clamp(460px, min(64vw - 62px, (100vh - 310px) * 16 / 9), 1240px);
       position: relative;
-      overflow: hidden;
-      cursor: pointer;
+      scroll-margin-top: 84px;
+    }
+    .work-list {
+      list-style: none;
+      margin-left: calc(var(--stage) + 24px);
+      min-height: calc(var(--stage) * 9 / 16);
+      display: grid; grid-auto-rows: 1fr;
+    }
+    .work-item { display: flex; border-top: 1px solid var(--border); }
+    .work-item:last-child { border-bottom: 1px solid var(--border); }
+    .work-shot {
+      position: absolute; top: 0; left: 0;
+      width: var(--stage); aspect-ratio: 16/9;
+      padding: 0;
+      background: var(--bg3);
       border: 1px solid var(--border);
+      overflow: hidden;
+      cursor: zoom-in;
+      opacity: 0; visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s;
     }
-    .work-card-inner {
-      position: absolute; inset: 0;
-      display: flex; flex-direction: column;
-      justify-content: flex-end;
-      padding: 32px;
-      background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 60%);
-    }
-    .work-card-bg {
-      position: absolute; inset: 0;
-      transition: transform 0.5s ease;
-    }
-    .work-card-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
+    .work-item.is-active .work-shot { opacity: 1; visibility: visible; }
+    .work-shot img {
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: top;
       display: block;
     }
-    .work-card-img.contain {
-      object-fit: contain;
+    .work-pick {
+      flex: 1; min-width: 0;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 4px 14px;
+      text-align: left;
+      background: none; border: none;
+      border-left: 3px solid transparent;
+      cursor: pointer;
+      transition: background 0.2s;
     }
-    .work-card:hover .work-card-bg { transform: scale(1.04); }
-
-    .work-tag {
-      font-family: 'Space Mono', monospace;
-      font-size: 10px;
-      color: var(--orange);
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      margin-bottom: 8px;
-    }
+    .work-pick:hover { background: var(--bg2); }
+    .work-item.is-active .work-pick { background: var(--bg3); border-left-color: var(--orange); }
     .work-title {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 20px;
-      font-weight: 600;
-      color: var(--white);
+      font-size: 15px; font-weight: 500; line-height: 1.25;
+      color: var(--gray);
+      transition: color 0.2s;
+    }
+    .work-pick:hover .work-title,
+    .work-item.is-active .work-title { color: var(--ink); }
+    .work-type { font-family: 'DM Sans', sans-serif; font-size: 12px; line-height: 1.35; color: var(--gray); }
+    .work-link {
+      align-self: center; flex: none;
+      padding: 6px 14px;
+      font-size: 13px; font-weight: 500;
+      color: var(--accent-text);
+      text-underline-offset: 3px;
+    }
+    @media (min-width: 901px) and (max-width: 1150px), (min-width: 901px) and (max-height: 700px) {
+      .work-title { font-size: 14px; }
+      .work-type { display: none; }
+      .work-list { grid-auto-rows: auto; }
     }
 
-    /* WORK CAROUSEL */
-    .work-carousel-wrap {
-      position: relative;
+    /* PROJECT PLANNER */
+    #planner {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      padding-top: 80px; padding-bottom: 80px;
+      scroll-margin-top: 40px;
     }
-    .work-carousel {
-      width: 100%;
-      overflow: hidden;
-      cursor: grab;
-      user-select: none;
+    .plan-head { margin-bottom: 40px; }
+    .plan-intro { margin-top: 10px; font-size: 17px; color: var(--gray); }
+    .plan-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 64px;
+      align-items: start;
     }
-    .work-carousel:active { cursor: grabbing; }
-    .work-card { cursor: zoom-in; }
+    .plan-group { border: none; min-width: 0; }
+    .plan-group + .plan-group { margin-top: 36px; }
+    .plan-group legend {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px; font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+    .plan-opts { display: flex; flex-wrap: wrap; gap: 10px; }
+    .plan-opt { position: relative; cursor: pointer; }
+    .plan-opt input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .plan-opt span {
+      display: block;
+      padding: 12px 18px;
+      font-size: 15px; font-weight: 500;
+      color: var(--ink);
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .plan-opt:hover span { border-color: var(--gray); }
+    .plan-opt input:checked + span { background: var(--orange); border-color: var(--orange); color: #000; }
+    .plan-opt input:focus-visible + span { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+
+    .plan-sheet {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      padding: 32px;
+      scroll-margin-top: 84px;
+    }
+    .plan-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 26px; font-weight: 700; line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .plan-match { display: flex; align-items: center; gap: 16px; margin-top: 20px; }
+    .plan-match[hidden], .plan-send[hidden] { display: none; }
+    .plan-match img { width: 144px; aspect-ratio: 16/9; object-fit: cover; object-position: top; border: 1px solid var(--border); }
+    .plan-match span { display: block; font-size: 13px; color: var(--gray); }
+    .plan-match strong { font-weight: 500; color: var(--ink); }
+    .plan-sheet h4 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px; font-weight: 600;
+      color: var(--ink);
+      margin: 24px 0 8px;
+    }
+    .plan-list { padding-left: 20px; font-size: 15px; color: var(--text); }
+    .plan-list li { padding: 2px 0; }
+    .plan-list li::marker { color: var(--accent-text); font-weight: 500; }
+    .plan-list .plan-empty { list-style: none; margin-left: -20px; color: var(--gray); }
+    .plan-send {
+      display: flex; flex-direction: column; gap: 16px;
+      margin-top: 28px; padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+    .plan-send-lead { color: var(--ink); font-weight: 500; }
+    .plan-send .form-input { background: var(--bg); width: 100%; }
+    .plan-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+    .plan-whatsapp { color: var(--accent-text); font-size: 15px; font-weight: 500; text-underline-offset: 3px; padding: 8px 0; }
+    .plan-error { color: var(--accent-text); font-size: 14px; }
+    .plan-error:empty { display: none; }
+    .plan-done { margin-top: 28px; padding: 16px 18px; border-left: 3px solid var(--orange); background: var(--bg2); color: var(--ink); font-weight: 500; }
 
     /* LIGHTBOX */
     .lightbox {
+      /* Always dark, in both themes */
+      --bg3: #181818; --surface: #1a1a1a; --border: #2a2a2a; --ink: #FAFAFA; --gray: #aaa;
+      visibility: hidden;
       position: fixed; inset: 0;
       background: rgba(0,0,0,0.92);
       display: flex; align-items: center; justify-content: center;
       z-index: 9999;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.25s ease, visibility 0.25s;
       padding: 24px;
     }
     .lightbox.open {
+      visibility: visible;
       opacity: 1;
       pointer-events: all;
     }
@@ -464,7 +599,7 @@
       top: 20px; right: 24px;
       background: var(--bg3);
       border: 1px solid var(--border);
-      color: var(--white);
+      color: var(--ink);
       font-family: 'Space Mono', monospace;
       font-size: 18px;
       width: 40px; height: 40px;
@@ -484,50 +619,6 @@
       letter-spacing: 0.04em;
       white-space: nowrap;
     }
-    .work-carousel-track {
-      display: flex;
-      gap: 0;
-      transition: transform 0.45s cubic-bezier(0.4,0,0.2,1);
-      will-change: transform;
-    }
-    .work-carousel-nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 20px;
-    }
-    .work-carousel-dots {
-      display: flex;
-      gap: 8px;
-    }
-    .work-dot {
-      width: 28px; height: 3px;
-      background: var(--border);
-      border: none;
-      cursor: pointer;
-      transition: background 0.2s;
-      border-radius: 2px;
-      padding: 0;
-    }
-    .work-dot.active { background: var(--orange); }
-    .work-carousel-arrows {
-      display: flex;
-      gap: 8px;
-    }
-    .work-arrow {
-      width: 40px; height: 40px;
-      background: var(--bg3);
-      border: 1px solid var(--border);
-      color: var(--white);
-      font-family: 'Space Mono', monospace;
-      font-size: 16px;
-      cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      transition: background 0.2s, border-color 0.2s;
-    }
-    .work-arrow:hover { background: var(--surface); border-color: var(--gray); }
-    .work-arrow:disabled { opacity: 0.25; cursor: default; }
-
     /* CONTACT */
     #contact {
       background: var(--bg2);
@@ -556,7 +647,7 @@
     .form-input {
       background: var(--bg3);
       border: 1px solid var(--border);
-      color: var(--white);
+      color: var(--ink);
       font-family: 'DM Sans', sans-serif;
       font-size: 15px;
       padding: 14px 16px;
@@ -576,12 +667,12 @@
     .ci-icon {
       font-family: 'Space Mono', monospace;
       font-size: 13px;
-      color: var(--orange);
+      color: var(--accent-text);
       flex-shrink: 0;
       padding-top: 2px;
     }
     .ci-label { font-size: 11px; color: var(--gray); text-transform: uppercase; letter-spacing: 0.1em; }
-    .ci-value { font-size: 16px; color: var(--white); font-weight: 400; margin-top: 2px; }
+    .ci-value { font-size: 16px; color: var(--ink); font-weight: 400; margin-top: 2px; }
 
     /* FOOTER */
     footer {
@@ -592,51 +683,7 @@
     .footer-copy { font-size: 13px; color: var(--gray2); }
     .footer-links { display: flex; gap: 28px; }
     .footer-links a { font-size: 13px; color: var(--gray2); text-decoration: none; transition: color 0.2s; }
-    .footer-links a:hover { color: var(--orange); }
-
-    /* TYPEWRITER CODE BLOCK */
-    .hero-code {
-      position: absolute;
-      right: 48px; top: 50%;
-      transform: translateY(-50%);
-      width: 380px;
-      background: #0d0d0d;
-      border: 1px solid var(--border);
-      font-family: 'Space Mono', monospace;
-      font-size: 13px;
-      line-height: 1.8;
-      overflow: hidden;
-    }
-    .code-topbar {
-      background: var(--bg3);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 16px;
-      display: flex; align-items: center; gap: 8px;
-    }
-    .code-dot { width: 10px; height: 10px; border-radius: 50%; }
-    .code-filename {
-      font-family: 'Space Mono', monospace;
-      font-size: 11px;
-      color: var(--gray2);
-      margin-left: 8px;
-      letter-spacing: 0.05em;
-    }
-    .code-body { padding: 20px 20px 24px; }
-    .code-line { display: flex; gap: 16px; min-height: 1.8em; }
-    .code-ln { color: var(--gray2); font-size: 11px; user-select: none; min-width: 16px; text-align: right; padding-top: 1px; }
-    .code-kw { color: #c792ea; }
-    .code-fn { color: #82aaff; }
-    .code-str { color: #c3e88d; }
-    .code-cm { color: var(--gray2); font-style: italic; }
-    .code-or { color: var(--orange); }
-    .code-cursor {
-      display: inline-block;
-      width: 2px; height: 1em;
-      background: var(--orange);
-      vertical-align: text-bottom;
-      animation: blink 1s step-end infinite;
-    }
-    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+    .footer-links a:hover { color: var(--accent-text); }
 
     /* CHAT BUBBLE */
     #chat-bubble {
@@ -650,7 +697,7 @@
       width: 300px;
       background: var(--bg3);
       border: 1px solid var(--border);
-      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+      box-shadow: 0 20px 60px var(--shadow);
       display: none;
       flex-direction: column;
       overflow: hidden;
@@ -677,7 +724,7 @@
     .chat-input {
       background: var(--bg);
       border: 1px solid var(--border);
-      color: var(--white);
+      color: var(--ink);
       font-family: 'DM Sans', sans-serif;
       font-size: 13px;
       padding: 10px 12px;
@@ -694,14 +741,14 @@
       padding: 10px; border: none; cursor: pointer;
       transition: background 0.2s; width: 100%;
     }
-    .chat-send:hover { background: #fff; }
+    .chat-send:hover { background: var(--btn-hover); color: var(--btn-hover-ink); }
     .chat-success {
       padding: 18px; text-align: center;
       display: none; flex-direction: column; align-items: center; gap: 8px;
     }
     .chat-success.show { display: flex; }
-    .chat-success-icon { font-size: 28px; color: var(--orange); font-family: 'Space Mono', monospace; }
-    .chat-success-msg { font-family: 'Space Grotesk', sans-serif; font-size: 14px; color: var(--white); font-weight: 600; }
+    .chat-success-icon { font-size: 28px; color: var(--accent-text); font-family: 'Space Mono', monospace; }
+    .chat-success-msg { font-family: 'Space Grotesk', sans-serif; font-size: 14px; color: var(--ink); font-weight: 600; }
     .chat-success-sub { font-size: 12px; color: var(--gray); }
     .chat-btn {
       width: 56px; height: 56px;
@@ -719,7 +766,7 @@
     .chat-tooltip {
       background: var(--bg3);
       border: 1px solid var(--border);
-      color: var(--white);
+      color: var(--ink);
       font-family: 'Space Grotesk', sans-serif;
       font-size: 13px; font-weight: 500;
       padding: 8px 14px;
@@ -746,21 +793,46 @@
       .lang-toggle { order: 3; margin-left: auto; }
       .nav-links { display: none; }
       .nav-cta { padding: 9px 14px; font-size: 11px; }
-      .hero { min-height: auto; padding: 106px 18px 42px; }
-      .hero-title { font-size: clamp(38px, 13vw, 60px); margin-bottom: 20px; }
-      .hero-sub { font-size: 16px; margin-bottom: 30px; }
+      .hero { padding: 92px 18px 42px; }
+      .hero-title { font-size: clamp(34px, 10vw, 56px); margin-bottom: 16px; }
+      .hero-br { display: inline; }
+      .hero-content { display: block; margin-bottom: 28px; }
+      .hero-heading { max-width: none; }
+      .hero-sub { font-size: 16px; margin-bottom: 20px; }
       .hero-actions { flex-direction: column; align-items: stretch; }
-      .hero-actions .btn-primary,
-      .hero-actions .btn-ghost { width: 100%; }
-      .hero-code { display: none; }
-      .hero-stats { position: static; margin-top: 32px; justify-content: space-between; gap: 16px; width: 100%; }
-      .stat { text-align: left; }
+      .hero-actions .btn-primary { width: 100%; }
+      .showcase { margin: 0 -18px; }
+      .work-list {
+        margin: 0; padding: 0 18px;
+        min-height: 0;
+        display: flex; gap: 14px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-padding: 0 18px;
+        scrollbar-width: none;
+      }
+      .work-list::-webkit-scrollbar { display: none; }
+      .work-item, .work-item:last-child {
+        flex: 0 0 min(84%, 520px);
+        flex-direction: column;
+        border: none;
+        scroll-snap-align: start;
+      }
+      .work-shot { position: static; width: 100%; opacity: 1; visibility: visible; }
+      .work-pick, .work-item.is-active .work-pick { flex: none; padding: 12px 0 0; border: none; background: none; }
+      .work-title { font-size: 16px; color: var(--ink); }
+      .work-type { font-size: 13px; }
+      .work-link { align-self: flex-start; padding: 6px 0; }
+      .hero-stats { margin-top: 32px; justify-content: space-between; gap: 16px; width: 100%; }
       .stat-num { font-size: 28px; }
       section { padding: 60px 18px; }
       .section-header { margin-bottom: 34px; }
       .services-grid { grid-template-columns: 1fr; }
-      .work-card { aspect-ratio: 5/4; }
-      .work-card-inner { padding: 18px; }
+      #planner { padding-top: 56px; padding-bottom: 56px; }
+      .plan-head { margin-bottom: 28px; }
+      .plan-layout { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+      .plan-sheet { padding: 24px 18px; }
+      .plan-actions .btn-primary { width: 100%; }
       .contact-layout { grid-template-columns: 1fr; gap: 34px; }
       footer { padding: 30px 18px; flex-direction: column; gap: 16px; align-items: flex-start; }
     }
@@ -768,15 +840,20 @@
     @media (max-width: 600px) {
       .logo { font-size: 20px; }
       .lang-toggle button { padding: 7px 10px; font-size: 10px; }
-      .hero-title { font-size: clamp(32px, 12vw, 46px); }
+      .nav-cta { display: none; }
       .hero-sub { font-size: 15px; line-height: 1.55; }
-      .hero-stats { flex-direction: column; align-items: flex-start; }
+      .stat-label { font-size: 11px; letter-spacing: 0.04em; }
       .marquee-track span { padding: 0 22px; }
       .service-card { padding: 28px 20px; }
-      .work-card { aspect-ratio: 4/3; }
       .contact-info-item { padding: 16px 0; }
       .chat-panel { width: min(300px, calc(100vw - 24px)); }
       #chat-bubble { right: 12px; bottom: 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .marquee-track { animation: none; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
     }
   </style>
 </head>
@@ -788,12 +865,16 @@
       <span class="bracket">&lt;</span><span class="code">code</span><span class="launch">Launch</span><span class="bracket">&gt;</span>
     </div>
     <ul class="nav-links">
-      <li><a href="#services" data-i18n="nav.services">Services</a></li>
       <li><a href="#work" data-i18n="nav.work">Work</a></li>
+      <li><a href="#services" data-i18n="nav.services">Services</a></li>
       <li><a href="#contact" data-i18n="nav.contact">Contact</a></li>
     </ul>
     <div class="nav-actions" style="display:flex;align-items:center;gap:12px;">
-      <a href="/reta" style="color: #D6FF3F; font-weight: 700; font-size: 13px; letter-spacing: .04em; white-space: nowrap;">RETA ↗</a>
+      <a href="/reta" class="nav-reta">RETA ↗</a>
+      <button type="button" class="theme-toggle" id="theme-toggle" data-i18n-label="theme.toDark" aria-label="Switch to dark mode">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>
+      </button>
       <div class="lang-toggle" role="group" aria-label="Language">
         <button type="button" class="lang-btn" data-locale="en" aria-pressed="true">EN</button>
         <button type="button" class="lang-btn" data-locale="es" aria-pressed="false">ES</button>
@@ -807,28 +888,109 @@
     <div class="hero-grid-bg"></div>
     <div class="hero-glow"></div>
     <div class="hero-content">
+      <div class="hero-heading">
       <div class="hero-eyebrow" data-i18n="hero.eyebrow">Affordable Software Solutions</div>
       <h1 class="hero-title">
         <span data-i18n="hero.title1">We build software</span><br/>
-        <span data-i18n="hero.title2a">that </span><span class="accent" data-i18n="hero.title2b">launches</span><br/>
+        <span data-i18n="hero.title2a">that </span><span class="accent" data-i18n="hero.title2b">launches</span><br class="hero-br"/>
         <span class="dim" data-i18n="hero.title3">your business.</span>
       </h1>
+      </div>
+      <div class="hero-intro">
       <p class="hero-sub" data-i18n="hero.sub">Websites, mobile apps, and custom software — delivered fast, priced fairly. No fluff, no bloat, just clean code that works.</p>
       <div class="hero-actions">
-        <button class="btn-primary" data-i18n="hero.ctaPrimary" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Start Your Project</button>
-        <button class="btn-ghost" data-i18n="hero.ctaGhost" onclick="document.getElementById('work').scrollIntoView({behavior:'smooth'})">See Our Work</button>
+        <button class="btn-primary" data-i18n="hero.ctaPrimary" onclick="document.getElementById('planner').scrollIntoView({behavior:'smooth'})">Plan my project</button>
+      </div>
       </div>
     </div>
 
-    <!-- TYPEWRITER CODE BLOCK -->
-    <div class="hero-code" id="hero-code">
-      <div class="code-topbar">
-        <div class="code-dot" style="background:#ff5f57"></div>
-        <div class="code-dot" style="background:#ffbd2e"></div>
-        <div class="code-dot" style="background:#28c840"></div>
-        <span class="code-filename">project.js</span>
-      </div>
-      <div class="code-body" id="code-body"></div>
+    <!-- WORK -->
+    <div class="showcase" id="work">
+      <h2 class="visually-hidden" data-i18n="work.heading">Selected work</h2>
+      <ul class="work-list" id="work-list">
+        <li class="work-item is-active">
+          <button type="button" class="work-shot" data-i18n-label="work.enlarge" aria-label="View larger">
+            <img src="assets/work/lnbp.jpg" alt="LNBP basketball league website" fetchpriority="high" draggable="false" />
+          </button>
+          <button type="button" class="work-pick" aria-pressed="true">
+            <span class="work-title">LNBP — Liga Nacional de Baloncesto</span>
+            <span class="work-type" data-i18n="work.type.league">League website</span>
+          </button>
+        </li>
+        <li class="work-item">
+          <button type="button" class="work-shot" data-i18n-label="work.enlarge" aria-label="View larger">
+            <img src="assets/work/fuerza-regia.jpg" alt="Fuerza Regia basketball team website" loading="lazy" draggable="false" />
+          </button>
+          <button type="button" class="work-pick" aria-pressed="false">
+            <span class="work-title">Fuerza Regia</span>
+            <span class="work-type" data-i18n="work.type.team">Team website</span>
+          </button>
+        </li>
+        <li class="work-item">
+          <button type="button" class="work-shot" data-i18n-label="work.enlarge" aria-label="View larger">
+            <img src="assets/work/charros-baseball.png" alt="Charros de Jalisco baseball team website" loading="lazy" draggable="false" />
+          </button>
+          <button type="button" class="work-pick" aria-pressed="false">
+            <span class="work-title">Charros de Jalisco</span>
+            <span class="work-type" data-i18n="work.type.team">Team website</span>
+          </button>
+        </li>
+        <li class="work-item">
+          <button type="button" class="work-shot" data-i18n-label="work.enlarge" aria-label="View larger">
+            <img src="assets/work/sports-manager.jpg" alt="Sports Manager games calendar for the LNBP league office" loading="lazy" draggable="false" />
+          </button>
+          <button type="button" class="work-pick" aria-pressed="false">
+            <span class="work-title">Sports Manager</span>
+            <span class="work-type" data-i18n="work.type.management">League management platform</span>
+          </button>
+        </li>
+        <li class="work-item">
+          <button type="button" class="work-shot" data-i18n-label="work.enlarge" aria-label="View larger">
+            <img src="assets/work/lmp.jpg" alt="Liga Mexicana del Pacífico baseball league website" loading="lazy" draggable="false" />
+          </button>
+          <button type="button" class="work-pick" aria-pressed="false">
+            <span class="work-title">LMP — Liga Mexicana del Pacífico</span>
+            <span class="work-type" data-i18n="work.type.league">League website</span>
+          </button>
+        </li>
+        <li class="work-item">
+          <button type="button" class="work-shot" data-i18n-label="work.enlarge" aria-label="View larger">
+            <img src="assets/work/zenit-gym.jpg" alt="Zenit Gym iPhone app: progress, home and class booking screens" loading="lazy" draggable="false" />
+          </button>
+          <button type="button" class="work-pick" aria-pressed="false">
+            <span class="work-title">Zenit Gym</span>
+            <span class="work-type" data-i18n="work.type.iphone">iPhone app</span>
+          </button>
+          <a class="work-link" href="https://apps.apple.com/us/app/zenit-gym-mobile-app/id6786439565" target="_blank" rel="noopener" data-i18n="work.appStore">View on the App Store</a>
+        </li>
+        <li class="work-item">
+          <button type="button" class="work-shot" data-i18n-label="work.enlarge" aria-label="View larger">
+            <img src="assets/work/fmt-wear.jpg" alt="FMT Wear streetwear store lookbook" loading="lazy" draggable="false" />
+          </button>
+          <button type="button" class="work-pick" aria-pressed="false">
+            <span class="work-title">FMT Wear</span>
+            <span class="work-type" data-i18n="work.type.store">Online clothing store</span>
+          </button>
+        </li>
+        <li class="work-item">
+          <button type="button" class="work-shot" data-i18n-label="work.enlarge" aria-label="View larger">
+            <img src="assets/work/lashes-x-charleigh.jpg" alt="Lashes x Charleigh lash extensions booking website" loading="lazy" draggable="false" />
+          </button>
+          <button type="button" class="work-pick" aria-pressed="false">
+            <span class="work-title">Lashes x Charleigh</span>
+            <span class="work-type" data-i18n="work.type.booking">Booking website</span>
+          </button>
+        </li>
+        <li class="work-item">
+          <button type="button" class="work-shot" data-i18n-label="work.enlarge" aria-label="View larger">
+            <img src="assets/work/redpoint-wealth.png" alt="Redpoint Wealth Management landing page" loading="lazy" draggable="false" />
+          </button>
+          <button type="button" class="work-pick" aria-pressed="false">
+            <span class="work-title">Redpoint Wealth Management</span>
+            <span class="work-type" data-i18n="work.type.landing">Landing page</span>
+          </button>
+        </li>
+      </ul>
     </div>
 
     <div class="hero-stats">
@@ -843,6 +1005,80 @@
       <div class="stat">
         <div class="stat-num">3<span>x</span></div>
         <div class="stat-label" data-i18n="hero.stat3">Faster Delivery</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECT PLANNER -->
+  <section id="planner">
+    <div class="plan-head">
+      <h2 class="section-title" data-i18n="plan.heading">Plan your project</h2>
+      <p class="plan-intro" data-i18n="plan.intro">Three taps to see what we'd build and how we'd get there.</p>
+    </div>
+    <div class="plan-layout">
+      <div class="plan-questions" id="plan-questions">
+        <fieldset class="plan-group">
+          <legend data-i18n="plan.type.q"></legend>
+          <div class="plan-opts">
+            <label class="plan-opt"><input type="radio" name="plan-type" value="website" /><span data-i18n="plan.type.website"></span></label>
+            <label class="plan-opt"><input type="radio" name="plan-type" value="app" /><span data-i18n="plan.type.app"></span></label>
+            <label class="plan-opt"><input type="radio" name="plan-type" value="system" /><span data-i18n="plan.type.system"></span></label>
+            <label class="plan-opt"><input type="radio" name="plan-type" value="unsure" /><span data-i18n="plan.type.unsure"></span></label>
+          </div>
+        </fieldset>
+        <fieldset class="plan-group">
+          <legend data-i18n="plan.goal.q"></legend>
+          <div class="plan-opts">
+            <label class="plan-opt"><input type="radio" name="plan-goal" value="customers" /><span data-i18n="plan.goal.customers"></span></label>
+            <label class="plan-opt"><input type="radio" name="plan-goal" value="sell" /><span data-i18n="plan.goal.sell"></span></label>
+            <label class="plan-opt"><input type="radio" name="plan-goal" value="time" /><span data-i18n="plan.goal.time"></span></label>
+            <label class="plan-opt"><input type="radio" name="plan-goal" value="replace" /><span data-i18n="plan.goal.replace"></span></label>
+          </div>
+        </fieldset>
+        <fieldset class="plan-group">
+          <legend data-i18n="plan.start.q"></legend>
+          <div class="plan-opts">
+            <label class="plan-opt"><input type="radio" name="plan-start" value="idea" /><span data-i18n="plan.start.idea"></span></label>
+            <label class="plan-opt"><input type="radio" name="plan-start" value="existing" /><span data-i18n="plan.start.existing"></span></label>
+            <label class="plan-opt"><input type="radio" name="plan-start" value="design" /><span data-i18n="plan.start.design"></span></label>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="plan-sheet" id="plan-sheet">
+        <h3 class="plan-title" id="plan-title" role="status"></h3>
+        <div class="plan-match" id="plan-match" hidden>
+          <img id="plan-match-img" src="data:," alt="" />
+          <p><span data-i18n="plan.match">From our portfolio</span><strong id="plan-match-name"></strong></p>
+        </div>
+        <h4 data-i18n="plan.includes">What we'd include</h4>
+        <ul class="plan-list" id="plan-includes"></ul>
+        <h4 data-i18n="plan.steps">How we'd get there</h4>
+        <ol class="plan-list" id="plan-steps"></ol>
+
+        <form class="plan-send" id="plan-form" hidden>
+          <p class="plan-send-lead" data-i18n="plan.sendLead">Send us this plan. We'll reply within 24 hours to set up a free 30-minute call.</p>
+          <label class="form-group">
+            <span class="form-label" data-i18n="plan.budget.q">Budget in mind (optional)</span>
+            <select class="form-input" id="plan-budget">
+              <option value="" data-i18n="plan.budget.none">Not sure yet</option>
+              <option value="a" data-i18n="plan.budget.a"></option>
+              <option value="b" data-i18n="plan.budget.b"></option>
+              <option value="c" data-i18n="plan.budget.c"></option>
+              <option value="d" data-i18n="plan.budget.d"></option>
+            </select>
+          </label>
+          <label class="form-group">
+            <span class="form-label" data-i18n="contact.labelEmail">Email</span>
+            <input class="form-input" type="email" id="plan-email" autocomplete="email" data-i18n-placeholder="contact.phEmail" required />
+          </label>
+          <div class="plan-actions">
+            <button type="submit" class="btn-primary" id="plan-submit" data-i18n="plan.send">Send my plan</button>
+            <a class="plan-whatsapp" id="plan-whatsapp" href="https://wa.me/526623704032" target="_blank" rel="noopener" data-i18n="plan.whatsapp">Send it by WhatsApp</a>
+          </div>
+          <p class="plan-error" id="plan-error" role="alert"></p>
+        </form>
+        <p class="plan-done" id="plan-done" role="status" tabindex="-1" hidden data-i18n="plan.done"></p>
       </div>
     </div>
   </section>
@@ -894,108 +1130,6 @@
         <div class="service-name" data-i18n="services.support.name">Maintenance & Support</div>
         <p class="service-desc" data-i18n="services.support.desc">Ongoing hosting, updates, and dedicated support. We keep your software running and improving after launch.</p>
         <div class="service-link" data-i18n="services.explore">Explore →</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- WORK -->
-  <section id="work">
-    <div class="section-header reveal">
-      <div class="section-tag" data-i18n="workSec.tag">// Selected work</div>
-      <h2 class="section-title"><span data-i18n="workSec.title1">Products we've</span><br/><span class="accent" data-i18n="workSec.title2">shipped.</span></h2>
-    </div>
-    <div class="work-carousel-wrap reveal">
-      <div class="work-carousel">
-        <div class="work-carousel-track" id="work-track">
-          <div class="work-card">
-            <div class="work-card-bg">
-              <img class="work-card-img" src="assets/work/lnbp-basketball.png" alt="LNBP Basketball league website" loading="lazy" />
-            </div>
-            <div class="work-card-inner">
-              <div class="work-tag">Sports Platform</div>
-              <div class="work-title">LNBP — Liga Nacional de Baloncesto</div>
-            </div>
-          </div>
-          <div class="work-card">
-            <div class="work-card-bg">
-              <img class="work-card-img" src="assets/work/charros-baseball.png" alt="Charros de Jalisco baseball website" loading="lazy" />
-            </div>
-            <div class="work-card-inner">
-              <div class="work-tag">Sports Website</div>
-              <div class="work-title">Charros de Jalisco</div>
-            </div>
-          </div>
-          <div class="work-card">
-            <div class="work-card-bg">
-              <img class="work-card-img" src="assets/work/lvbp-baseball.png" alt="LVBP Venezuelan baseball league website" loading="lazy" />
-            </div>
-            <div class="work-card-inner">
-              <div class="work-tag">Sports Platform</div>
-              <div class="work-title">LMBP — Liga Venezolana de Béisbol</div>
-            </div>
-          </div>
-          <div class="work-card">
-            <div class="work-card-bg">
-              <img class="work-card-img" src="assets/work/lvbp-standings.png" alt="LMBP standings and statistics" loading="lazy" />
-            </div>
-            <div class="work-card-inner">
-              <div class="work-tag">Sports Platform</div>
-              <div class="work-title">LEB — Posiciones y Estadísticas</div>
-            </div>
-          </div>
-          <div class="work-card">
-            <div class="work-card-bg">
-              <img class="work-card-img" src="assets/work/iadatalab.png" alt="IADataLab research platform" loading="lazy" />
-            </div>
-            <div class="work-card-inner">
-              <div class="work-tag">Research Platform</div>
-              <div class="work-title">Universidad de Sonora - IADataLab</div>
-            </div>
-          </div>
-          <div class="work-card">
-            <div class="work-card-bg">
-              <img class="work-card-img" src="assets/work/cooking-dashboard.png" alt="Chefsitos cooking app" loading="lazy" />
-            </div>
-            <div class="work-card-inner">
-              <div class="work-tag">Mobile / Web App</div>
-              <div class="work-title">Chefsitos Cooking App</div>
-            </div>
-          </div>
-          <div class="work-card">
-            <div class="work-card-bg">
-              <img class="work-card-img" src="assets/work/docusearch.png" alt="DocuSearch platform" loading="lazy" />
-            </div>
-            <div class="work-card-inner">
-              <div class="work-tag">Web Platform</div>
-              <div class="work-title">DocuSearch - University of Sonora</div>
-            </div>
-          </div>
-          <div class="work-card">
-            <div class="work-card-bg">
-              <img class="work-card-img" src="assets/work/redpoint-wealth.png" alt="Redpoint Wealth Management" loading="lazy" />
-            </div>
-            <div class="work-card-inner">
-              <div class="work-tag">Landing Page</div>
-              <div class="work-title">Redpoint Wealth Management - Wealth Management Firm</div>
-            </div>
-          </div>
-          <div class="work-card">
-            <div class="work-card-bg" style="background:#0f0f0f;">
-              <img class="work-card-img contain" src="assets/work/easytrack-dashboard.png" alt="EasyTrack project management" loading="lazy" />
-            </div>
-            <div class="work-card-inner">
-              <div class="work-tag">SaaS Dashboard</div>
-              <div class="work-title">EasyTrack - Project Management Software</div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="work-carousel-nav">
-        <div class="work-carousel-dots" id="work-dots"></div>
-        <div class="work-carousel-arrows">
-          <button class="work-arrow" id="work-prev" aria-label="Previous">←</button>
-          <button class="work-arrow" id="work-next" aria-label="Next">→</button>
-        </div>
       </div>
     </div>
   </section>
@@ -1101,8 +1235,8 @@
       <div class="footer-copy" data-i18n="footer.copy">© 2026 CodeLaunch. All rights reserved.</div>
     </div>
     <div class="footer-links">
-      <a href="#services" data-i18n="nav.services">Services</a>
       <a href="#work" data-i18n="nav.work">Work</a>
+      <a href="#services" data-i18n="nav.services">Services</a>
       <a href="#contact" data-i18n="nav.contact">Contact</a>
       <a href="#" data-i18n="footer.privacy">Privacy</a>
     </div>
@@ -1118,7 +1252,7 @@
           'hero.eyebrow': 'Affordable Software Solutions',
           'hero.title1': 'We build software', 'hero.title2a': 'that ', 'hero.title2b': 'launches', 'hero.title3': 'your business.',
           'hero.sub': 'Websites, mobile apps, and custom software — delivered fast, priced fairly. No fluff, no bloat, just clean code that works.',
-          'hero.ctaPrimary': 'Start Your Project', 'hero.ctaGhost': 'See Our Work',
+          'hero.ctaPrimary': 'Plan my project',
           'hero.stat1': 'Projects Shipped', 'hero.stat2': 'Client Satisfaction', 'hero.stat3': 'Faster Delivery',
           'services.tag': '// What we do', 'services.title1': 'Full-stack solutions.', 'services.title2': 'Built to scale.',
           'services.explore': 'Explore →',
@@ -1129,8 +1263,63 @@
           'services.api.name': 'API & Integrations', 'services.api.desc': 'Connect your tools. We build robust APIs and integrate third-party services like payments, CRMs, and analytics.',
           'services.support.name': 'Maintenance & Support', 'services.support.desc': 'Ongoing hosting, updates, and dedicated support. We keep your software running and improving after launch.',
           
-          'workSec.tag': "// Selected work", 'workSec.title1': "Products we've", 'workSec.title2': 'shipped.',
-          'work.item1.tag': 'Mobile App', 'work.item2.tag': 'Web Platform', 'work.item3.tag': 'Landing Page', 'work.item4.tag': 'SaaS Dashboard',
+          'work.heading': 'Selected work', 'work.enlarge': 'View larger',
+          'work.type.league': 'League website', 'work.type.team': 'Team website', 'work.type.management': 'League management platform', 'work.type.iphone': 'iPhone app', 'work.type.store': 'Online clothing store', 'work.type.booking': 'Booking website', 'work.type.landing': 'Landing page', 'work.appStore': 'View on the App Store',
+          "plan.heading": "Plan your project",
+          "plan.intro": "Three taps to see what we'd build and how we'd get there.",
+          "plan.type.q": "What do you want to build?",
+          "plan.type.website": "Website",
+          "plan.type.app": "Mobile app",
+          "plan.type.system": "Internal system",
+          "plan.type.unsure": "Not sure yet",
+          "plan.goal.q": "What should it do for you?",
+          "plan.goal.customers": "Get more customers",
+          "plan.goal.sell": "Sell online",
+          "plan.goal.time": "Save time",
+          "plan.goal.replace": "Replace something outdated",
+          "plan.start.q": "Where are you today?",
+          "plan.start.idea": "Just an idea",
+          "plan.start.existing": "I have something already",
+          "plan.start.design": "I have a design ready",
+          "plan.title.empty": "Your plan",
+          "plan.title.website": "Your website plan",
+          "plan.title.app": "Your mobile app plan",
+          "plan.title.system": "Your internal system plan",
+          "plan.title.unsure": "Your project plan",
+          "plan.match": "From our portfolio",
+          "plan.includes": "What we'd include",
+          "plan.steps": "How we'd get there",
+          "plan.empty.includes": "Tell us what you want to build and what it should do.",
+          "plan.empty.steps": "Tell us where you are today.",
+          "plan.inc.website": ["Pages that load fast and look right on any phone", "Text and photos you can update yourself"],
+          "plan.inc.app": ["One app for iPhone and Android", "Publishing on the App Store and Google Play"],
+          "plan.inc.system": ["Separate access for each person on your team", "A dashboard with what matters today"],
+          "plan.inc.unsure": ["A clear recommendation: website, app or both", "A first version small enough to launch and learn from"],
+          "plan.inc.customers": ["WhatsApp and contact forms that reach you right away", "Tracking that shows where your customers come from"],
+          "plan.inc.sell": ["A catalog with online payments", "Order alerts for you and your customer"],
+          "plan.inc.time": ["Automation for the tasks you repeat most", "Connections to the tools you already use"],
+          "plan.inc.replace": ["Your existing information moved over", "The parts that already work for you, kept"],
+          "plan.steps.idea": ["Free call to shape the idea and its scope", "Design you approve before we write code", "Build and test", "Launch and ongoing support"],
+          "plan.steps.existing": ["Free call and a review of what you have", "Design of what changes and what stays", "Build and test alongside your current version", "Switch over and ongoing support"],
+          "plan.steps.design": ["Free call to go through your design", "Scope and build plan", "Build and test", "Launch and ongoing support"],
+          "plan.sendLead": "Send us this plan. We'll reply within 24 hours to set up a free 30-minute call.",
+          "plan.budget.q": "Budget in mind (optional)",
+          "plan.budget.none": "Not sure yet",
+          "plan.budget.a": "Under $25,000 MXN",
+          "plan.budget.b": "$25,000 to $75,000 MXN",
+          "plan.budget.c": "$75,000 to $200,000 MXN",
+          "plan.budget.d": "Over $200,000 MXN",
+          "plan.send": "Send my plan",
+          "plan.sending": "Sending…",
+          "plan.whatsapp": "Send it by WhatsApp",
+          "plan.done": "Plan sent. We'll reply to your email within 24 hours.",
+          "plan.error": "Your plan didn't send. Try again, or send it by WhatsApp.",
+          "plan.wa.hello": "Hi CodeLaunch, I made a project plan on your site:",
+          "plan.wa.type": "I want to build",
+          "plan.wa.goal": "It should",
+          "plan.wa.start": "Today",
+          "plan.wa.budget": "Budget",
+          'theme.toLight': 'Switch to light mode', 'theme.toDark': 'Switch to dark mode',
           'contactSec.tag': "// Let's talk", 'contactSec.title1': 'Ready to', 'contactSec.title2': 'build?',
           'contact.labelName': 'Your Name', 'contact.phName': 'Jane Smith',
           'contact.labelEmail': 'Email', 'contact.phEmail': 'jane@company.com',
@@ -1151,7 +1340,7 @@
           'hero.eyebrow': 'Soluciones de software asequibles',
           'hero.title1': 'Construimos software', 'hero.title2a': 'que ', 'hero.title2b': 'impulsa', 'hero.title3': 'tu negocio.',
           'hero.sub': 'Sitios web, apps móviles y software a medida — entregas rápidas, precios justos. Sin relleno: código limpio que funciona.',
-          'hero.ctaPrimary': 'Empezar tu proyecto', 'hero.ctaGhost': 'Ver nuestro trabajo',
+          'hero.ctaPrimary': 'Planear mi proyecto',
           'hero.stat1': 'Proyectos entregados', 'hero.stat2': 'Satisfacción del cliente', 'hero.stat3': 'Entrega más rápida',
           'services.tag': '// Qué hacemos', 'services.title1': 'Soluciones full-stack.', 'services.title2': 'Pensadas para crecer.',
           'services.explore': 'Explorar →',
@@ -1162,7 +1351,63 @@
           'services.api.name': 'APIs e integraciones', 'services.api.desc': 'Conecta tus herramientas. APIs sólidas e integración con pagos, CRMs, analítica y más.',
           'services.support.name': 'Mantenimiento y soporte', 'services.support.desc': 'Hosting, actualizaciones y soporte continuo. Tu producto sigue creciendo después del lanzamiento.',
           
-          'workSec.tag': '// Proyectos', 'workSec.title1': 'Un poco de lo lo que hemos', 'workSec.title2': 'lanzado.',
+          'work.heading': 'Proyectos', 'work.enlarge': 'Ver más grande',
+          'work.type.league': 'Sitio de liga', 'work.type.team': 'Sitio de equipo', 'work.type.management': 'Plataforma de gestión de ligas', 'work.type.iphone': 'App para iPhone', 'work.type.store': 'Tienda de ropa en línea', 'work.type.booking': 'Sitio de reservas', 'work.type.landing': 'Landing page', 'work.appStore': 'Ver en la App Store',
+          "plan.heading": "Planea tu proyecto",
+          "plan.intro": "Tres toques para ver qué construiríamos y cómo llegaríamos ahí.",
+          "plan.type.q": "¿Qué quieres construir?",
+          "plan.type.website": "Sitio web",
+          "plan.type.app": "App móvil",
+          "plan.type.system": "Sistema interno",
+          "plan.type.unsure": "Aún no sé",
+          "plan.goal.q": "¿Qué debe hacer por ti?",
+          "plan.goal.customers": "Conseguir más clientes",
+          "plan.goal.sell": "Vender en línea",
+          "plan.goal.time": "Ahorrar tiempo",
+          "plan.goal.replace": "Reemplazar algo anticuado",
+          "plan.start.q": "¿Dónde estás hoy?",
+          "plan.start.idea": "Solo tengo la idea",
+          "plan.start.existing": "Ya tengo algo",
+          "plan.start.design": "Ya tengo el diseño",
+          "plan.title.empty": "Tu plan",
+          "plan.title.website": "El plan de tu sitio web",
+          "plan.title.app": "El plan de tu app móvil",
+          "plan.title.system": "El plan de tu sistema interno",
+          "plan.title.unsure": "El plan de tu proyecto",
+          "plan.match": "De nuestro portafolio",
+          "plan.includes": "Qué incluiríamos",
+          "plan.steps": "Cómo llegaríamos ahí",
+          "plan.empty.includes": "Cuéntanos qué quieres construir y qué debe hacer.",
+          "plan.empty.steps": "Cuéntanos dónde estás hoy.",
+          "plan.inc.website": ["Páginas rápidas que se ven bien en cualquier celular", "Textos y fotos que puedes actualizar tú mismo"],
+          "plan.inc.app": ["Una sola app para iPhone y Android", "Publicación en App Store y Google Play"],
+          "plan.inc.system": ["Acceso separado para cada persona de tu equipo", "Un panel con lo que importa hoy"],
+          "plan.inc.unsure": ["Una recomendación clara: sitio, app o ambos", "Una primera versión pequeña para lanzar y aprender"],
+          "plan.inc.customers": ["WhatsApp y formularios que te llegan al momento", "Medición para saber de dónde llegan tus clientes"],
+          "plan.inc.sell": ["Catálogo con pagos en línea", "Avisos de pedido para ti y tu cliente"],
+          "plan.inc.time": ["Automatización de las tareas que más repites", "Conexión con las herramientas que ya usas"],
+          "plan.inc.replace": ["Tu información actual, migrada", "Lo que ya te funciona, se queda"],
+          "plan.steps.idea": ["Llamada gratuita para definir la idea y su alcance", "Diseño que apruebas antes de programar", "Desarrollo y pruebas", "Lanzamiento y soporte continuo"],
+          "plan.steps.existing": ["Llamada gratuita y revisión de lo que tienes", "Diseño de lo que cambia y lo que se queda", "Desarrollo y pruebas junto a tu versión actual", "Cambio a la nueva versión y soporte continuo"],
+          "plan.steps.design": ["Llamada gratuita para revisar tu diseño", "Alcance y plan de desarrollo", "Desarrollo y pruebas", "Lanzamiento y soporte continuo"],
+          "plan.sendLead": "Envíanos este plan. Te respondemos en 24 horas para agendar una llamada gratuita de 30 minutos.",
+          "plan.budget.q": "Presupuesto en mente (opcional)",
+          "plan.budget.none": "Aún no sé",
+          "plan.budget.a": "Menos de $25,000 MXN",
+          "plan.budget.b": "$25,000 a $75,000 MXN",
+          "plan.budget.c": "$75,000 a $200,000 MXN",
+          "plan.budget.d": "Más de $200,000 MXN",
+          "plan.send": "Enviar mi plan",
+          "plan.sending": "Enviando…",
+          "plan.whatsapp": "Enviarlo por WhatsApp",
+          "plan.done": "Plan enviado. Te respondemos por correo en 24 horas.",
+          "plan.error": "Tu plan no se envió. Inténtalo de nuevo o envíalo por WhatsApp.",
+          "plan.wa.hello": "Hola CodeLaunch, hice el plan de mi proyecto en su sitio:",
+          "plan.wa.type": "Quiero construir",
+          "plan.wa.goal": "Debe",
+          "plan.wa.start": "Hoy",
+          "plan.wa.budget": "Presupuesto",
+          'theme.toLight': 'Cambiar a modo claro', 'theme.toDark': 'Cambiar a modo oscuro',
           'contactSec.tag': '// Hablemos', 'contactSec.title1': '¿Listo para', 'contactSec.title2': 'construir?',
           'contact.labelName': 'Tu nombre', 'contact.phName': 'María García',
           'contact.labelEmail': 'Correo', 'contact.phEmail': 'maria@empresa.com',
@@ -1202,6 +1447,9 @@
           var k = el.getAttribute('data-i18n-placeholder');
           if (k) el.placeholder = t(k, L);
         });
+        document.querySelectorAll('[data-i18n-label]').forEach(function (el) {
+          el.setAttribute('aria-label', t(el.getAttribute('data-i18n-label'), L));
+        });
         document.querySelectorAll('[data-i18n-title]').forEach(function (el) {
           var k = el.getAttribute('data-i18n-title');
           if (k) el.title = t(k, L);
@@ -1221,92 +1469,11 @@
           return '<span class="' + (x === '✦' ? 'hi' : '') + '">' + x + '</span>';
         }).join('');
       }
-      var heroCodeTimeout = null;
-      function getCodeLinesForLocale() {
-        var isEs = getLocale() === 'es';
-        if (isEs) {
-          return [
-            { ln: '1',  parts: [{ cls: 'code-cm', t: '// codeLaunch — tu idea, hecha realidad' }] },
-            { ln: '2',  parts: [] },
-            { ln: '3',  parts: [{ cls: 'code-kw', t: 'const' }, { cls: '', t: ' proyecto = {' }] },
-            { ln: '4',  parts: [{ cls: '', t: '  ' }, { cls: 'code-fn', t: 'nombre' }, { cls: '', t: ': ' }, { cls: 'code-str', t: "'Tu negocio'" }] },
-            { ln: '5',  parts: [{ cls: '', t: '  ' }, { cls: 'code-fn', t: 'tipo' }, { cls: '', t: ': ' }, { cls: 'code-str', t: "'app web'" }] },
-            { ln: '6',  parts: [{ cls: '', t: '  ' }, { cls: 'code-fn', t: 'stack' }, { cls: '', t: ': [' }, { cls: 'code-str', t: "'React'" }, { cls: '', t: ', ' }, { cls: 'code-str', t: "'Node'" }, { cls: '', t: ']' }] },
-            { ln: '7',  parts: [{ cls: '', t: '  ' }, { cls: 'code-fn', t: 'plazo' }, { cls: '', t: ': ' }, { cls: 'code-str', t: "'2 semanas'" }] },
-            { ln: '8',  parts: [{ cls: '', t: '}' }] },
-            { ln: '9',  parts: [] },
-            { ln: '10', parts: [{ cls: 'code-kw', t: 'async function' }, { cls: 'code-fn', t: ' lanzar' }, { cls: '', t: '(proyecto) {' }] },
-            { ln: '11', parts: [{ cls: '', t: '  ' }, { cls: 'code-kw', t: 'await' }, { cls: 'code-fn', t: ' codeLaunch' }, { cls: '', t: '.construir(proyecto);' }] },
-            { ln: '12', parts: [{ cls: '', t: '  ' }, { cls: 'code-kw', t: 'return' }, { cls: 'code-or', t: ' éxito 🚀' }, { cls: '', t: ';' }] },
-            { ln: '13', parts: [{ cls: '', t: '}' }] },
-          ];
-        }
-        return [
-          { ln: '1',  parts: [{ cls: 'code-cm', t: '// codeLaunch — your idea, built fast' }] },
-          { ln: '2',  parts: [] },
-          { ln: '3',  parts: [{ cls: 'code-kw', t: 'const' }, { cls: '', t: ' project = {' }] },
-          { ln: '4',  parts: [{ cls: '', t: '  ' }, { cls: 'code-fn', t: 'name' }, { cls: '', t: ': ' }, { cls: 'code-str', t: "'Your Business'" }] },
-          { ln: '5',  parts: [{ cls: '', t: '  ' }, { cls: 'code-fn', t: 'type' }, { cls: '', t: ': ' }, { cls: 'code-str', t: "'web app'" }] },
-          { ln: '6',  parts: [{ cls: '', t: '  ' }, { cls: 'code-fn', t: 'stack' }, { cls: '', t: ': [' }, { cls: 'code-str', t: "'React'" }, { cls: '', t: ', ' }, { cls: 'code-str', t: "'Node'" }, { cls: '', t: ']' }] },
-          { ln: '7',  parts: [{ cls: '', t: '  ' }, { cls: 'code-fn', t: 'deadline' }, { cls: '', t: ': ' }, { cls: 'code-str', t: "'2 weeks'" }] },
-          { ln: '8',  parts: [{ cls: '', t: '}' }] },
-          { ln: '9',  parts: [] },
-          { ln: '10', parts: [{ cls: 'code-kw', t: 'async function' }, { cls: 'code-fn', t: ' launch' }, { cls: '', t: '(project) {' }] },
-          { ln: '11', parts: [{ cls: '', t: '  ' }, { cls: 'code-kw', t: 'await' }, { cls: 'code-fn', t: ' codeLaunch' }, { cls: '', t: '.build(project);' }] },
-          { ln: '12', parts: [{ cls: '', t: '  ' }, { cls: 'code-kw', t: 'return' }, { cls: 'code-or', t: ' 🚀 success' }, { cls: '', t: ';' }] },
-          { ln: '13', parts: [{ cls: '', t: '}' }] },
-        ];
-      }
-      function rebuildHeroCode() {
-        var body = document.getElementById('code-body');
-        if (!body) return;
-        if (heroCodeTimeout) clearTimeout(heroCodeTimeout);
-        body.innerHTML = '';
-        var codeLines = getCodeLinesForLocale();
-        function renderCodeLine(line, showCursor) {
-          var row = document.createElement('div');
-          row.className = 'code-line';
-          var ln = document.createElement('span');
-          ln.className = 'code-ln';
-          ln.textContent = line.ln;
-          row.appendChild(ln);
-          var content = document.createElement('span');
-          line.parts.forEach(function (p) {
-            var s = document.createElement('span');
-            if (p.cls) s.className = p.cls;
-            s.textContent = p.t;
-            content.appendChild(s);
-          });
-          if (showCursor) {
-            var c = document.createElement('span');
-            c.className = 'code-cursor';
-            content.appendChild(c);
-          }
-          row.appendChild(content);
-          return row;
-        }
-        var i = 0;
-        function next() {
-          if (i >= codeLines.length) return;
-          body.appendChild(renderCodeLine(codeLines[i], true));
-          var rows = body.querySelectorAll('.code-line');
-          rows.forEach(function (r, idx) {
-            if (idx < rows.length - 1) {
-              var c = r.querySelector('.code-cursor');
-              if (c) c.remove();
-            }
-          });
-          i++;
-          heroCodeTimeout = setTimeout(next, codeLines[i - 1].parts.length === 0 ? 80 : 220);
-        }
-        heroCodeTimeout = setTimeout(next, 400);
-      }
       function setLocale(lang) {
         if (!I18N[lang]) return;
         localStorage.setItem(STORAGE_KEY, lang);
         applyI18n(lang);
         rebuildMarquee();
-        rebuildHeroCode();
         window.dispatchEvent(new CustomEvent('codelaunch-lang', { detail: { lang: lang } }));
       }
       window.CodeLaunchI18N = { getLocale: getLocale, t: t, setLocale: setLocale, I18N: I18N };
@@ -1323,6 +1490,24 @@
       } else {
         initCodelaunchLang();
       }
+    })();
+
+    // Light / dark theme
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      function labelButton() {
+        const key = root.dataset.theme === 'light' ? 'theme.toDark' : 'theme.toLight';
+        btn.setAttribute('data-i18n-label', key);
+        btn.setAttribute('aria-label', window.CodeLaunchI18N.t(key));
+      }
+      btn.addEventListener('click', () => {
+        const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+        root.dataset.theme = next;
+        try { localStorage.setItem('codelaunch-theme', next); } catch (e) {}
+        labelButton();
+      });
+      labelButton();
     })();
 
     // Scroll reveal
@@ -1436,6 +1621,114 @@
   </script>
 
 
+  <!-- PROJECT PLANNER SCRIPT -->
+  <script>
+  (function () {
+    const WHATSAPP = '526623704032';
+    const t = key => window.CodeLaunchI18N.t(key);
+    const $ = id => document.getElementById(id);
+    const answers = { type: '', goal: '', start: '' };
+    let wasComplete = false;
+
+    // Closest real project for each kind of work
+    const PROJECTS = {
+      website: { img: 'fuerza-regia.jpg', name: 'Fuerza Regia' },
+      websiteCustomers: { img: 'redpoint-wealth.png', name: 'Redpoint Wealth Management' },
+      websiteSell: { img: 'fmt-wear.jpg', name: 'FMT Wear' },
+      app: { img: 'zenit-gym.jpg', name: 'Zenit Gym' },
+      system: { img: 'sports-manager.jpg', name: 'Sports Manager' },
+      unsure: { img: 'lnbp.jpg', name: 'LNBP — Liga Nacional de Baloncesto' },
+    };
+
+    function fillList(el, lines, emptyKey) {
+      el.replaceChildren(...(lines.length ? lines : [t(emptyKey)]).map(text => {
+        const li = document.createElement('li');
+        li.textContent = text;
+        if (!lines.length) li.className = 'plan-empty';
+        return li;
+      }));
+    }
+
+    function budgetLabel() {
+      const v = $('plan-budget').value;
+      return v ? t('plan.budget.' + v) : t('plan.budget.none');
+    }
+
+    function updateWhatsApp() {
+      const lines = [
+        t('plan.wa.hello'),
+        '• ' + t('plan.wa.type') + ': ' + t('plan.type.' + answers.type),
+        '• ' + t('plan.wa.goal') + ': ' + t('plan.goal.' + answers.goal),
+        '• ' + t('plan.wa.start') + ': ' + t('plan.start.' + answers.start),
+      ];
+      if ($('plan-budget').value) lines.push('• ' + t('plan.wa.budget') + ': ' + budgetLabel());
+      $('plan-whatsapp').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(lines.join('\n'));
+    }
+
+    function render() {
+      const { type, goal, start } = answers;
+      const complete = !!(type && goal && start);
+      $('plan-title').textContent = t('plan.title.' + (type || 'empty'));
+
+      $('plan-match').hidden = !type;
+      if (type) {
+        const project = (type === 'website' && { customers: PROJECTS.websiteCustomers, sell: PROJECTS.websiteSell }[goal]) || PROJECTS[type];
+        $('plan-match-img').src = 'assets/work/' + project.img;
+        $('plan-match-name').textContent = project.name;
+      }
+      fillList($('plan-includes'), [...(type ? t('plan.inc.' + type) : []), ...(goal ? t('plan.inc.' + goal) : [])], 'plan.empty.includes');
+      fillList($('plan-steps'), start ? t('plan.steps.' + start) : [], 'plan.empty.steps');
+      $('plan-form').hidden = !complete || !$('plan-done').hidden;
+      if (complete) updateWhatsApp();
+      return complete;
+    }
+
+    $('plan-questions').addEventListener('change', e => {
+      answers[e.target.name.replace('plan-', '')] = e.target.value;
+      $('plan-done').hidden = true; // a changed plan can be sent again
+      const complete = render();
+      // On phones the plan sits below the questions, so bring it into view once
+      if (complete && !wasComplete && window.matchMedia('(max-width: 900px)').matches) {
+        $('plan-sheet').scrollIntoView();
+      }
+      wasComplete = wasComplete || complete;
+    });
+    $('plan-budget').addEventListener('change', updateWhatsApp);
+    window.addEventListener('codelaunch-lang', render);
+
+    $('plan-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = $('plan-submit');
+      btn.disabled = true;
+      btn.textContent = t('plan.sending');
+      $('plan-error').textContent = '';
+      try {
+        const res = await fetch('/api/quote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: $('plan-email').value.trim(),
+            type: t('plan.type.' + answers.type),
+            priority: t('plan.goal.' + answers.goal),
+            start: t('plan.start.' + answers.start),
+            budget: budgetLabel(),
+          }),
+        });
+        if (!res.ok) throw new Error('quote ' + res.status);
+        $('plan-done').hidden = false;
+        $('plan-form').hidden = true;
+        $('plan-done').focus();
+      } catch (err) {
+        $('plan-error').textContent = t('plan.error');
+      }
+      btn.disabled = false;
+      btn.textContent = t('plan.send');
+    });
+
+    render();
+  })();
+  </script>
+
   <!-- LIGHTBOX -->
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
     <button class="lightbox-close" id="lightbox-close" aria-label="Close">✕</button>
@@ -1443,156 +1736,59 @@
     <div class="lightbox-caption" id="lightbox-caption"></div>
   </div>
 
-  <!-- WORK CAROUSEL SCRIPT -->
+  <!-- WORK SHOWCASE SCRIPT -->
   <script>
-  (function() {
-    const GAP = 2;
-    const track = document.getElementById('work-track');
-    const dotsEl = document.getElementById('work-dots');
-    const prevBtn = document.getElementById('work-prev');
-    const nextBtn = document.getElementById('work-next');
+  (function () {
+    const items = Array.from(document.querySelectorAll('.work-item'));
+    const isSwipeRow = window.matchMedia('(max-width: 900px)');
 
-    if (!track) return;
-
-    const viewport = track.parentElement;
-    const cards = Array.from(track.children);
-    const total = cards.length;
-    let current = 0;
-
-    function visibleCount() {
-      return window.matchMedia('(max-width: 900px)').matches ? 1 : 2;
-    }
-
-    function pageCount() {
-      return Math.ceil(total / visibleCount());
-    }
-
-    function cardWidth() {
-      const vc = visibleCount();
-      return Math.floor((viewport.offsetWidth - GAP * (vc - 1)) / vc);
-    }
-
-    function buildDots() {
-      dotsEl.innerHTML = '';
-      for (let i = 0; i < pageCount(); i++) {
-        const d = document.createElement('button');
-        d.className = 'work-dot' + (i === current ? ' active' : '');
-        d.setAttribute('aria-label', 'Slide ' + (i + 1));
-        d.addEventListener('click', () => goTo(i));
-        dotsEl.appendChild(d);
-      }
-    }
-
-    function goTo(page) {
-      const vc = visibleCount();
-      const cw = cardWidth();
-      current = Math.max(0, Math.min(page, pageCount() - 1));
-      const offset = current * vc * (cw + GAP);
-      track.style.transform = `translateX(-${offset}px)`;
-      Array.from(dotsEl.children).forEach((d, i) => d.classList.toggle('active', i === current));
-      prevBtn.disabled = current === 0;
-      nextBtn.disabled = current >= pageCount() - 1;
-    }
-
-    function init() {
-      const vc = visibleCount();
-      const cw = cardWidth();
-      track.style.gap = GAP + 'px';
-      cards.forEach(c => {
-        c.style.flex = `0 0 ${cw}px`;
-        c.style.width = cw + 'px';
+    function select(item) {
+      items.forEach(it => {
+        const on = it === item;
+        it.classList.toggle('is-active', on);
+        it.querySelector('.work-pick').setAttribute('aria-pressed', on);
       });
-      if (current >= pageCount()) current = pageCount() - 1;
-      buildDots();
-      goTo(current);
     }
-
-    prevBtn.addEventListener('click', () => goTo(current - 1));
-    nextBtn.addEventListener('click', () => goTo(current + 1));
-
-    /* ── Touch drag ── */
-    let touchStartX = 0;
-    viewport.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
-    viewport.addEventListener('touchend', e => {
-      const dx = e.changedTouches[0].clientX - touchStartX;
-      if (Math.abs(dx) > 50) goTo(dx < 0 ? current + 1 : current - 1);
-    }, { passive: true });
-
-    /* ── Mouse drag ── */
-    let isDragging = false;
-    let dragStartX = 0;
-    let dragCurrentX = 0;
-    let baseOffset = 0;
-
-    function getBaseOffset() {
-      const vc = visibleCount();
-      const cw = cardWidth();
-      return current * vc * (cw + GAP);
-    }
-
-    viewport.addEventListener('mousedown', e => {
-      isDragging = true;
-      dragStartX = e.clientX;
-      baseOffset = getBaseOffset();
-      track.style.transition = 'none';
-      viewport.style.cursor = 'grabbing';
-      e.preventDefault();
-    });
-
-    window.addEventListener('mousemove', e => {
-      if (!isDragging) return;
-      dragCurrentX = e.clientX;
-      const dx = dragStartX - dragCurrentX;
-      track.style.transform = `translateX(-${baseOffset + dx}px)`;
-    });
-
-    window.addEventListener('mouseup', e => {
-      if (!isDragging) return;
-      isDragging = false;
-      viewport.style.cursor = '';
-      track.style.transition = '';
-      const dx = dragStartX - e.clientX;
-      if (Math.abs(dx) > 60) {
-        goTo(dx > 0 ? current + 1 : current - 1);
-      } else {
-        goTo(current);
-      }
-    });
 
     /* ── Lightbox ── */
-    const lightbox     = document.getElementById('lightbox');
-    const lightboxImg  = document.getElementById('lightbox-img');
-    const lightboxCap  = document.getElementById('lightbox-caption');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxCap = document.getElementById('lightbox-caption');
     const lightboxClose = document.getElementById('lightbox-close');
+    let returnFocus = null;
 
-    function openLightbox(src, alt, title) {
-      lightboxImg.src = src;
-      lightboxImg.alt = alt;
-      lightboxCap.textContent = title;
+    function openLightbox(item, trigger) {
+      const img = item.querySelector('img');
+      lightboxImg.src = img.src;
+      lightboxImg.alt = img.alt;
+      lightboxCap.textContent = item.querySelector('.work-title').textContent;
       lightbox.classList.add('open');
       document.body.style.overflow = 'hidden';
+      returnFocus = trigger;
+      lightboxClose.focus();
     }
 
     function closeLightbox() {
+      if (!lightbox.classList.contains('open')) return;
       lightbox.classList.remove('open');
       document.body.style.overflow = '';
+      if (returnFocus) returnFocus.focus({ preventScroll: true });
     }
 
-    cards.forEach(card => {
-      card.addEventListener('click', e => {
-        if (Math.abs(dragStartX - e.clientX) > 8) return;
-        const img   = card.querySelector('.work-card-img');
-        const title = card.querySelector('.work-title');
-        if (img) openLightbox(img.src, img.alt, title ? title.textContent : '');
+    items.forEach(item => {
+      const shot = item.querySelector('.work-shot');
+      const pick = item.querySelector('.work-pick');
+      shot.addEventListener('click', () => openLightbox(item, shot));
+      pick.addEventListener('click', () => {
+        // In the swipe row every image is already visible, so the title opens it instead
+        if (isSwipeRow.matches) openLightbox(item, pick);
+        else select(item);
       });
     });
 
     lightboxClose.addEventListener('click', closeLightbox);
     lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
-
-    window.addEventListener('resize', init);
-    init();
   })();
   </script>
 

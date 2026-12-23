@@ -31,7 +31,12 @@ app.get('/reta/dark', (req, res) => {
   res.sendFile(path.join(__dirname, 'reta', 'dark.html'));
 });
 
-app.use(express.static(path.join(__dirname)));
+// Only these public paths are served, never the project root.
+app.use('/assets', express.static(path.join(__dirname, 'assets')));
+app.use('/reta', express.static(path.join(__dirname, 'reta')));
+app.get(['/robots.txt', '/sitemap.xml'], (req, res) => {
+  res.sendFile(path.join(__dirname, req.path.toLowerCase()));
+});
 
 // Rate limit all /api routes: 20 requests per 15 minutes per IP
 const limiter = rateLimit({
@@ -48,12 +53,14 @@ app.use('/api', limiter);
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 async function sendMail(subject, html) {
-  await resend.emails.send({
+  // Resend reports failures in the result instead of throwing
+  const { error } = await resend.emails.send({
     from: process.env.MAIL_FROM || 'CodeLaunch Site <onboarding@resend.dev>',
     to: process.env.NOTIFY_EMAIL,
     subject,
     html,
   });
+  if (error) console.error('Notification email failed:', error.message || error);
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -93,6 +100,10 @@ function emailWrap(title, rows) {
 function sanitize(str) {
   if (typeof str !== 'string') return '';
   return str.trim().slice(0, 2000);
+}
+
+function escapeHtml(str) {
+  return str.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 }
 
 // ── Routes ────────────────────────────────────────────────────────────────────
@@ -157,33 +168,31 @@ app.post('/api/chat', async (req, res) => {
   }
 });
 
-// Quote wizard
+// Project planner
 app.post('/api/quote', async (req, res) => {
-  const email       = sanitize(req.body.email);
-  const type        = sanitize(req.body.type);
-  const start       = sanitize(req.body.start);
-  const priority    = sanitize(req.body.priority);
-  const budget      = sanitize(req.body.budget);
-  const estimate    = sanitize(req.body.estimate);
-  const estTimeline = sanitize(req.body.estTimeline);
+  const email    = sanitize(req.body.email);
+  const type     = sanitize(req.body.type);
+  const start    = sanitize(req.body.start);
+  const priority = sanitize(req.body.priority);
+  const budget   = sanitize(req.body.budget);
 
-  if (!email) {
-    return res.status(400).json({ error: 'Email is required.' });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(400).json({ error: 'A valid email is required.' });
   }
 
   try {
-    insertQuote.run(email, type, start, priority, budget, estimate, estTimeline);
+    // The planner shows no prices, so the estimate columns stay empty
+    insertQuote.run(email, type, start, priority, budget, '', '');
 
+    const safeEmail = escapeHtml(email);
     await sendMail(
-      `Quote request from ${email}`,
-      emailWrap('New Quote Request', [
-        ['Email',          `<a href="mailto:${email}" style="color:#F97316;">${email}</a>`],
-        ['Project Type',   type],
-        ['Starting Point', start],
-        ['Priority',       priority],
-        ['Budget',         budget],
-        ['Estimate',       estimate],
-        ['Est. Timeline',  estTimeline],
+      `Project plan from ${email}`,
+      emailWrap('New Project Plan', [
+        ['Email',          `<a href="mailto:${safeEmail}" style="color:#F97316;">${safeEmail}</a>`],
+        ['Wants to build', escapeHtml(type)],
+        ['Goal',           escapeHtml(priority)],
+        ['Starting point', escapeHtml(start)],
+        ['Budget',         escapeHtml(budget)],
       ])
     );
 
